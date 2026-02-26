@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -6,45 +5,43 @@
 #include "Tree.h"
 
 int main(void) {
-    srand(time(NULL));
-    FILE* bfin = fopen("input.bin", "rb");
-    FILE* bfout = fopen("output.bin", "wb");
-    Tree* tree = NULL;
-    int32_t* array = NULL;
-    int32_t N;
-    int32_t input;
-    int32_t index = 0;
+    freopen("input.txt", "r", stdin);
+    freopen("output.txt", "w", stdout);
 
-    fread(&N, sizeof(int32_t), 1, bfin);
-    int32_t* shufle = (int32_t*)malloc(sizeof(int32_t) * N);
+    srand(130307);
+    int N;
+    char line[100];
+    char name[31];
+    char movie_name[21];
+    char country[11];
+    short year;
+    Tree_Table_Actor *actor_dt = NULL;
 
-    for (int32_t i = 0; i < N; i++) {
-        fread(&input, sizeof(int32_t), 1, bfin);
-        shufle[i] = input;
+    scanf("%d", &N);
+    getchar();
+
+    for (int i = 0; i < N; i++) {
+        fgets(line, sizeof(line), stdin);
+
+        sscanf(line, "\"%30[^\"]\" %hd \"%10[^\"]\"",
+               name,
+               &year,
+               country);
+
+        actor_dt = insert_actor(actor_dt, name, country, year);
     }
 
-    int32_t j;
-    for (int32_t i = N - 1; i > 0; i--) {
-        j = rand() % (i + 1);
+    scanf("%d", &N);
+    getchar();
+    for (int i = 0; i < N; i++) {
+        fgets(line, sizeof(line), stdin);
 
-        int32_t tmp = shufle[i];
-        shufle[i] = shufle[j];
-        shufle[j] = tmp;
+        sscanf(line, "\"%30[^\"]\" \"%20[^\"]\"",
+               name,
+               movie_name);
+
+        add_movie(actor_dt, name, movie_name);
     }
-
-    for (int32_t i = 0; i < N; i++) {
-        tree = insert(tree, shufle[i]);
-    }
-
-    array = (int32_t*)malloc(sizeof(int32_t) * N);
-    copy_tree_to_array(tree, array, &index);
-
-    for (int32_t i = 0; i < index; i++) {
-        fwrite(&array[i], sizeof(int32_t), 1, bfout);
-    }
-
-    free_tree(tree);
-    fclose(bfin);
-    fclose(bfout);
+    sql_query(actor_dt);
     return 0;
 }

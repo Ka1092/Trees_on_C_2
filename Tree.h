@@ -1,11 +1,18 @@
 #ifndef TREES_TREE_H
 #define TREES_TREE_H
-#include <stdint.h>
 
-typedef struct Node Tree;
+typedef struct Actor Tree_Table_Actor;
 
-Tree* insert(Tree* root, int32_t data);
-void copy_tree_to_array(Tree* root, int32_t* array, int32_t* index);
-void free_tree(Tree *root);
+Tree_Table_Actor *rotate_right(Tree_Table_Actor *y);
+
+Tree_Table_Actor *rotate_left(Tree_Table_Actor *x);
+
+Tree_Table_Actor *insert_actor(Tree_Table_Actor *root, char *name, char *country, int year);
+
+void add_movie(Tree_Table_Actor *root, char *actor_name, char *movie_name);
+
+void sql_query(Tree_Table_Actor *root);
+
+void free_actor(Tree_Table_Actor *root);
 
 #endif
