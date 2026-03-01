@@ -1,50 +1,34 @@
-#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
+#include <string.h>
 
 #include "Tree.h"
 
 int main(void) {
-    srand(time(NULL));
-    FILE* bfin = fopen("input.bin", "rb");
-    FILE* bfout = fopen("output.bin", "wb");
-    Tree* tree = NULL;
-    int32_t* array = NULL;
-    int32_t N;
-    int32_t input;
-    int32_t index = 0;
+    int N, x, lower;
+    char cmd[10];
+    struct AVLTree* tree = avl_init();
 
-    fread(&N, sizeof(int32_t), 1, bfin);
-    int32_t* shufle = (int32_t*)malloc(sizeof(int32_t) * N);
+    scanf("%d", &N);
+    for (int i = 0; i < N; i++) {
+        scanf("%9s", cmd);
 
-    for (int32_t i = 0; i < N; i++) {
-        fread(&input, sizeof(int32_t), 1, bfin);
-        shufle[i] = input;
+        if (strcmp(cmd, "add") == 0) {
+            scanf("%d", &x);
+            printf("%s\n", avl_add(tree, x) ? "added" : "dupe");
+        }
+        else if (strcmp(cmd, "remove") == 0) {
+            scanf("%d", &x);
+            printf("%s\n", avl_remove(tree, x) ? "removed" : "miss");
+        }
+        else if (strcmp(cmd, "lower") == 0) {
+            scanf("%d", &x);
+            if (avl_lower(tree, x, &lower))
+                printf("%d\n", lower);
+            else
+                printf("###\n");
+        }
     }
 
-    int32_t j;
-    for (int32_t i = N - 1; i > 0; i--) {
-        j = rand() % (i + 1);
-
-        int32_t tmp = shufle[i];
-        shufle[i] = shufle[j];
-        shufle[j] = tmp;
-    }
-
-    for (int32_t i = 0; i < N; i++) {
-        tree = insert(tree, shufle[i]);
-    }
-
-    array = (int32_t*)malloc(sizeof(int32_t) * N);
-    copy_tree_to_array(tree, array, &index);
-
-    for (int32_t i = 0; i < index; i++) {
-        fwrite(&array[i], sizeof(int32_t), 1, bfout);
-    }
-
-    free_tree(tree);
-    fclose(bfin);
-    fclose(bfout);
+    avl_destroy(tree);
     return 0;
 }
